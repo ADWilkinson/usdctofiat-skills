@@ -149,6 +149,27 @@ if nested_text:
 if root_text:
     parse_frontmatter(ROOT_SKILL, root_text)
 
+    # The error table is the installed support surface. A correct instruction in
+    # the wrong row could send a user with a chain mismatch to fund a wallet.
+    table = re.search(r"^## Errors\s*$(.*?)(?=^## |\Z)", root_text, re.M | re.S)
+    rows = re.findall(
+        r"^\|\s*`([A-Z_]+)`\s*\|([^|]*)\|([^|]*)\|\s*$",
+        table[1] if table else "",
+        re.M,
+    )
+    for code in ("INSUFFICIENT_TOKEN_BALANCE", "SIGNER_CHAIN_MISMATCH"):
+        matches = [(cause.strip(), action.strip()) for key, cause, action in rows if key == code]
+        if len(matches) != 1:
+            err(f"{ROOT_SKILL}: expected one recovery row for {code}")
+            continue
+        cause, action = matches[0]
+        if code == "INSUFFICIENT_TOKEN_BALANCE":
+            urls = re.findall(r"https?://[^\s)<>]+", action)
+            if not all(re.search(rf"\b{word}\b", cause) for word in ("USDC", "Base")) or urls != ["https://usdctofiat.xyz/bridge"]:
+                err(f"{ROOT_SKILL}: {code} must identify Base USDC and the official bridge")
+        elif not re.search(r"\bswitch\b.*\bto (?:the )?Base\b", action, re.I) or "://" in action:
+            err(f"{ROOT_SKILL}: {code} must direct the user to switch to Base")
+
 skill_pin = sdk_pin(NESTED_SKILL, nested_text) if nested_text else None
 if root_text:
     sdk_pin(ROOT_SKILL, root_text)
