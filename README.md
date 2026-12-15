@@ -1,5 +1,9 @@
 # USDCtoFiat agent skills
 
+> [!IMPORTANT]
+> USDCtoFiat was retired on 14 December 2026. This repository is archived and no longer maintained, so don't start new work with it.
+> If you have an open USDCtoFiat deposit, you can still manage or withdraw it at [usdctofiat.xyz/deposits](https://usdctofiat.xyz/deposits/).
+
 Installable Agent Skills for [USDCtoFiat](https://usdctofiat.xyz), using Peer's [`@zkp2p/cash`](https://www.npmjs.com/package/@zkp2p/cash) with referral code `TOFIAT`.
 
 ![USDCtoFiat](https://usdctofiat.xyz/og-image-galleon.png)
